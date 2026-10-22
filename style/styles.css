@@ -1,0 +1,60 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f3f4f6;
+    color: #333333;
+}
+
+.navbar {
+    background-color: #ffffff;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #e67e22;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: #e67e22;
+}
+
+.paginatitel {
+    font-weight: bold;
+}
+
+.melding {
+    background-color: #fff0df;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.reparaties {
+    background-color: #ffffff;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+button {
+    background-color: #e67e22;
+    color: #ffffff;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background-color: #e67e22;
+}
