@@ -58,3 +58,93 @@ button {
 button:hover {
     background-color: #e67e22;
 }
+
+/*gebruikerstabel*/
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    margin-top: 20px;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #dddddd;
+}
+
+th {
+    background-color: #f28c28;
+    color: #ffffff;
+}
+
+tr:hover {
+    background-color: #f3f4f6;
+}
+
+/* Registratieformulier */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+label {
+    font-weight: bold;
+}
+
+.fout {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+.gelukt {
+    color: #166534;
+    background-color: #dcfce7;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+/*Stijl voor statusbadges*/
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+.status-werkplaats {
+    background-color: #E5E7EB;
+    color: #374151;
+}
+
+
+.status-onderweg {
+    background-color: #FFEDD5;
+    color: #9A3412;
+}
+
+
+.status-gerepareerd {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+
+.status-onbekend {
+    background-color: #F3F4F6;
+    color: #374151;
+}

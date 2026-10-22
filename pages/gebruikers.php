@@ -4,11 +4,11 @@ require_once __DIR__ . '/../database/db.php';
 
 $sql = "SELECT id, naam, gebruikersnaam, email, role
         FROM gebruikers
-        ORDER BY name";
+        ORDER BY naam";
 
-$stmt = $pdo->query($sql);
+$statement = $pdo->query($sql);
 
-$gebruikers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$gebruikers = $statement->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -33,10 +33,10 @@ $gebruikers = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php foreach ($gebruikers as $gebruiker) { ?>
                     <tr>
                         <td>
-                            <?php echo htmlspecialchars($gebruiker['name']); ?>
+                            <?php echo htmlspecialchars($gebruiker['naam']); ?>
                         </td>
                         <td>
-                            <?php echo htmlspecialchars($gebruiker['username']); ?>
+                            <?php echo htmlspecialchars($gebruiker['gebruikersnaam']); ?>
                         </td>
                         <td>
                             <?php echo htmlspecialchars($gebruiker['email']); ?>

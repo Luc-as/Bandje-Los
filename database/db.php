@@ -19,6 +19,4 @@ try {
 } catch (PDOException $e) {
     die("Verbinding met de database mislukt.");
 }
-
-
 ?>
