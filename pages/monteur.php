@@ -3,16 +3,43 @@ session_start();
 
 require_once __DIR__ . '/../database/db.php';
 
-// Controleer of de gebruiker is ingelogd
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
 
-// Haal het ID van de ingelogde gebruiker op
 $monteur_id = $_SESSION["user_id"];
 
-// Haal de reparaties van deze monteur op
+
+$fout = "";
+$melding = "";
+
+//zet de reparatie op Gerepareerd
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $reparatie_id = $_POST["reparatie_id"] ?? "";
+
+    if (filter_var($reparatie_id, FILTER_VALIDATE_INT) === false) {
+        $fout = "Ongeldige reparatie.";
+
+    } else {
+        $sql = "UPDATE reparaties
+                SET status = ?
+                WHERE id = ? AND monteur_id = ?";
+        $statement = $pdo->prepare($sql);
+        $statement->execute([
+            "Gerepareerd",
+            $reparatie_id,
+            $monteur_id
+        ]);
+        if ($statement->rowCount() > 0) {
+            $melding = "De reparatie is als gerepareerd gemarkeerd.";
+        } else {
+            $fout = "De reparatie is niet bijgewerkt.";
+        }
+    }
+}
+
 $sql = "SELECT *
         FROM reparaties
         WHERE monteur_id = ?";
@@ -32,7 +59,15 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="../style/styles.css">
 </head>
 <body>
+    <main class="monteur-dashboard">
     <h1>Mijn reparaties</h1>
+    <?php if ($melding !== ""): ?>
+        <p><?php echo htmlspecialchars($melding); ?></p>
+    <?php endif; ?>
+
+    <?php if ($fout !== ""): ?>
+        <p><?php echo htmlspecialchars($fout); ?></p>
+    <?php endif; ?>
     <p>
         Welkom,
         <?php echo htmlspecialchars($_SESSION["naam"]); ?>!
@@ -43,6 +78,11 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
                 <h2>
                     <?php echo htmlspecialchars($reparatie["adres"]); ?>
                 </h2>
+                <p>
+                    <a href="reparatie_detail.php?id=<?php echo (int) $reparatie["id"]; ?>">
+                        Bekijk details
+                    </a>
+                </p>
                 <p>
                     <strong>Wijk:</strong>
                     <?php echo htmlspecialchars($reparatie["wijk"]); ?>
@@ -78,11 +118,27 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
                     <strong>Datum:</strong>
                     <?php echo htmlspecialchars($reparatie["reparatie_datum"]); ?>
                 </p>
+                <?php if ($reparatie["status"] !== "Gerepareerd"): ?>
+
+                    <form method="POST" action="monteur.php">
+                        <input
+                            type="hidden"
+                            name="reparatie_id"
+                            value="<?php echo (int) $reparatie["id"]; ?>"
+                        >
+                        <button type="submit">
+                            Gerepareerd
+                        </button>
+                    </form>
+                <?php else: ?>
+                    <p>Deze reparatie is afgerond.</p>
+                <?php endif; ?>
             </div>
         <?php endforeach; ?>
     <?php else: ?>
         <p>Je hebt momenteel geen reparaties toegewezen gekregen.</p>
     <?php endif; ?>
     <p><a href="loguit.php">Uitloggen</a></p>
+</main>
 </body>
 </html>
