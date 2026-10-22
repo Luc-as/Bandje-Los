@@ -37,8 +37,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     (naam, gebruikersnaam, email, password, role)
                     VALUES (?, ?, ?, ?, ?)";
 
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([
+            $statement = $pdo->prepare($sql);
+            $statement->execute([
                 $naam,
                 $gebruikersnaam,
                 $email,

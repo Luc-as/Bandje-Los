@@ -14,10 +14,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             FROM gebruikers
             WHERE email = ? OR gebruikersnaam = ?";
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$inlognaam, $inlognaam]);
+    $statement = $pdo->prepare($sql);
+    $statement->execute([$inlognaam, $inlognaam]);
 
-    $gebruiker = $stmt->fetch(PDO::FETCH_ASSOC);
+    $gebruiker = $statement->fetch(PDO::FETCH_ASSOC);
 
     if (
         $gebruiker &&
