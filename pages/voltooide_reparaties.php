@@ -2,8 +2,8 @@
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require __DIR__ . '/navbar.php';
 
-// Controleer of de gebruiker is ingelogd
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -11,7 +11,6 @@ if (!isset($_SESSION["user_id"])) {
 
 $monteur_id = $_SESSION["user_id"];
 
-// Haal alleen voltooide reparaties van deze monteur op
 $sql = "SELECT *
         FROM reparaties
         WHERE monteur_id = ?

@@ -3,8 +3,8 @@
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require __DIR__ . '/navbar.php';
 
-// Controleer of de gebruiker is ingelogd
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -12,15 +12,12 @@ if (!isset($_SESSION["user_id"])) {
 
 $monteur_id = $_SESSION["user_id"];
 
-// Haal het reparatie-ID uit de URL
 $reparatie_id = $_GET["id"] ?? "";
 
-// Controleer of het ID een geldig getal is
 if (filter_var($reparatie_id, FILTER_VALIDATE_INT) === false) {
     die("Ongeldige reparatie.");
 }
 
-// Haal alleen een reparatie op die bij deze monteur hoort
 $sql = "SELECT *
         FROM reparaties
         WHERE id = ? AND monteur_id = ?";
@@ -33,7 +30,6 @@ $statement->execute([
 
 $reparatie = $statement->fetch(PDO::FETCH_ASSOC);
 
-// Controleer of de reparatie bestaat
 if (!$reparatie) {
     die("Reparatie niet gevonden of geen toegang.");
 }
