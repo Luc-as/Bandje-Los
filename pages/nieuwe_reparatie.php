@@ -16,7 +16,6 @@ if ($_SESSION["rol"] !== "coordinator") {
 $fout = "";
 $melding = "";
 
-// Verwerk het formulier
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $adres = trim($_POST["adres"] ?? "");
