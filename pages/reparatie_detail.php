@@ -1,40 +1,77 @@
-
 <?php
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
-require __DIR__ . '/navbar.php';
 
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
 
-$monteur_id = $_SESSION["user_id"];
+$rol = $_SESSION["rol"] ?? "";
 
+if ($rol !== "coordinator" && $rol !== "monteur") {
+    header("Location: index.php");
+    exit;
+}
+
+$gebruiker_id = $_SESSION["user_id"];
 $reparatie_id = $_GET["id"] ?? "";
+$fout = "";
+$reparatie = null;
 
 if (filter_var($reparatie_id, FILTER_VALIDATE_INT) === false) {
-    die("Ongeldige reparatie.");
+    $fout = "Ongeldige reparatie.";
+} else {
+    if ($rol === "coordinator") {
+        // Coördinator mag elke reparatie zien
+        $sql = "SELECT reparaties.*, gebruikers.naam AS monteur_naam
+                FROM reparaties
+                LEFT JOIN gebruikers
+                    ON reparaties.monteur_id = gebruikers.id
+                WHERE reparaties.id = ?";
+        $parameters = [$reparatie_id];
+    } else {
+        // Monteur mag alleen zijn eigen reparaties zien
+        $sql = "SELECT reparaties.*, gebruikers.naam AS monteur_naam
+                FROM reparaties
+                LEFT JOIN gebruikers
+                    ON reparaties.monteur_id = gebruikers.id
+                WHERE reparaties.id = ? AND reparaties.monteur_id = ?";
+        $parameters = [$reparatie_id, $gebruiker_id];
+    }
+
+    $statement = $pdo->prepare($sql);
+    $statement->execute($parameters);
+    $reparatie = $statement->fetch(PDO::FETCH_ASSOC);
+
+    if (!$reparatie) {
+        $fout = "Reparatie niet gevonden of geen toegang.";
+    }
 }
 
-$sql = "SELECT *
-        FROM reparaties
-        WHERE id = ? AND monteur_id = ?";
+// Terugknop afhankelijk van de rol
+if ($rol === "coordinator") {
+    $terug_link = "coordinator.php";
+    $terug_tekst = "Terug naar dashboard";
+} else {
+    $terug_link = "monteur.php";
+    $terug_tekst = "Terug naar mijn reparaties";
+}
 
-$statement = $pdo->prepare($sql);
-$statement->execute([
-    $reparatie_id,
-    $monteur_id
-]);
+// Statusklasse voor de badge
+$status_klasse = "status-onbekend";
 
-$reparatie = $statement->fetch(PDO::FETCH_ASSOC);
-
-if (!$reparatie) {
-    die("Reparatie niet gevonden of geen toegang.");
+if ($reparatie) {
+    if ($reparatie["status"] === "In Werkplaats") {
+        $status_klasse = "status-werkplaats";
+    } elseif ($reparatie["status"] === "Onderweg") {
+        $status_klasse = "status-onderweg";
+    } elseif ($reparatie["status"] === "Gerepareerd") {
+        $status_klasse = "status-gerepareerd";
+    }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -44,34 +81,56 @@ if (!$reparatie) {
     <link rel="stylesheet" href="../style/styles.css">
 </head>
 <body>
+    <?php require __DIR__ . '/navbar.php'; ?>
+
     <main class="monteur-dashboard">
         <h1>Reparatiedetails</h1>
-        <div class="reparatie">
-            <h2>
-                <?php echo htmlspecialchars($reparatie["adres"]); ?>
-            </h2>
+
+        <?php if ($fout !== ""): ?>
+            <p class="fout"><?php echo htmlspecialchars($fout); ?></p>
             <p>
-                <strong>Wijk:</strong>
-                <?php echo htmlspecialchars($reparatie["wijk"]); ?>
+                <a href="<?php echo $terug_link; ?>" class="knop-link">
+                    <?php echo $terug_tekst; ?>
+                </a>
             </p>
-            <p>
-                <strong>Beschrijving van de reparatie:</strong>
-                <?php echo htmlspecialchars($reparatie["beschrijving_reparatie"]); ?>
-            </p>
-            <p>
-                <strong>Bewonernotities:</strong>
-                <?php echo htmlspecialchars($reparatie["bewoner_notities"]); ?>
-            </p>
-            <p>
-                <strong>Status:</strong>
-                <?php echo htmlspecialchars($reparatie["status"]); ?>
-            </p>
-            <p>
-                <strong>Datum:</strong>
-                <?php echo htmlspecialchars($reparatie["reparatie_datum"]); ?>
-            </p>
-            <a href="monteur.php">Terug naar mijn reparaties</a>
-        </div>
+        <?php else: ?>
+            <div class="reparatie">
+                <h2><?php echo htmlspecialchars($reparatie["adres"]); ?></h2>
+                <p>
+                    <strong>Wijk:</strong>
+                    <?php echo htmlspecialchars($reparatie["wijk"]); ?>
+                </p>
+                <p>
+                    <strong>Monteur:</strong>
+                    <?php
+                    echo htmlspecialchars(
+                        $reparatie["monteur_naam"] ?? "Nog niet toegewezen"
+                    );
+                    ?>
+                </p>
+                <p>
+                    <strong>Beschrijving van de reparatie:</strong>
+                    <?php echo htmlspecialchars($reparatie["beschrijving_reparatie"]); ?>
+                </p>
+                <p>
+                    <strong>Bewonernotities:</strong>
+                    <?php echo htmlspecialchars($reparatie["bewoner_notities"] ?? ""); ?>
+                </p>
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status-badge <?php echo $status_klasse; ?>">
+                        <?php echo htmlspecialchars($reparatie["status"]); ?>
+                    </span>
+                </p>
+                <p>
+                    <strong>Datum:</strong>
+                    <?php echo htmlspecialchars($reparatie["reparatie_datum"]); ?>
+                </p>
+                <a href="<?php echo $terug_link; ?>" class="knop-link">
+                    <?php echo $terug_tekst; ?>
+                </a>
+            </div>
+        <?php endif; ?>
     </main>
 </body>
 </html>
