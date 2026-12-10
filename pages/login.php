@@ -1,40 +1,15 @@
 <?php
+
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require_once __DIR__ . '/../functies/functies-algemeen.php';
+require_once __DIR__ . '/../functies/functies-authenticatie.php';
 
 $fout = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    $inlognaam = trim($_POST["inlognaam"] ?? "");
-    $wachtwoord = $_POST["wachtwoord"] ?? "";
-
-    $sql = "SELECT id, naam, gebruikersnaam, email, password, role
-            FROM gebruikers
-            WHERE email = ? OR gebruikersnaam = ?";
-
-    $statement = $pdo->prepare($sql);
-    $statement->execute([$inlognaam, $inlognaam]);
-
-    $gebruiker = $statement->fetch(PDO::FETCH_ASSOC);
-
-    if (
-        $gebruiker &&
-        password_verify($wachtwoord, $gebruiker["password"])
-    ) {
-        session_regenerate_id(true);
-
-        $_SESSION["user_id"] = $gebruiker["id"];
-        $_SESSION["naam"] = $gebruiker["naam"];
-        $_SESSION["gebruikersnaam"] = $gebruiker["gebruikersnaam"];
-        $_SESSION["rol"] = $gebruiker["role"];
-
-        header("Location: index.php");
-        exit;
-    } else {
-        $fout = "Onjuiste inloggegevens.";
-    }
+    $fout = verwerkLogin($pdo, $_POST);
 }
 ?>
 <!DOCTYPE html>

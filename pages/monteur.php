@@ -1,58 +1,25 @@
 <?php
+
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require_once __DIR__ . '/../functies/functies-algemeen.php';
+require_once __DIR__ . '/../functies/functies-reparaties-gedeeld.php';
+require_once __DIR__ . '/../functies/functies-monteur.php';
 
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
+vereisIngelogdeRol("monteur");
 
-if ($_SESSION["rol"] !== "monteur") {
-    header("Location: index.php");
-    exit;
-}
+$monteur_id = (int) $_SESSION["user_id"];
+$paginaData = laadMonteurDashboardData(
+    $pdo,
+    $_POST,
+    $_SERVER["REQUEST_METHOD"] ?? "GET",
+    $monteur_id
+);
 
-$monteur_id = $_SESSION["user_id"];
-
-$fout = "";
-$melding = "";
-
-// Zet de reparatie op Gerepareerd
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    $reparatie_id = $_POST["reparatie_id"] ?? "";
-
-    if (filter_var($reparatie_id, FILTER_VALIDATE_INT) === false) {
-        $fout = "Ongeldige reparatie.";
-
-    } else {
-        $sql = "UPDATE reparaties
-                SET status = ?
-                WHERE id = ? AND monteur_id = ?";
-        $statement = $pdo->prepare($sql);
-        $statement->execute([
-            "Gerepareerd",
-            $reparatie_id,
-            $monteur_id
-        ]);
-
-        if ($statement->rowCount() > 0) {
-            $melding = "De reparatie is als gerepareerd gemarkeerd.";
-        } else {
-            $fout = "De reparatie is niet bijgewerkt (niet gevonden, niet van jou of al gerepareerd).";
-        }
-    }
-}
-
-$sql = "SELECT *
-        FROM reparaties
-        WHERE monteur_id = ?";
-
-$statement = $pdo->prepare($sql);
-$statement->execute([$monteur_id]);
-
-$reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
+$fout = $paginaData["fout"];
+$melding = $paginaData["melding"];
+$reparaties = $paginaData["reparaties"];
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -67,7 +34,7 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
 
     <main class="monteur-dashboard">
         <h1>Mijn reparaties</h1>
-        <p>Welkom, <?php echo htmlspecialchars($_SESSION["naam"]); ?>!</p>
+        <p>Welkom, <?php echo htmlspecialchars($_SESSION["naam"] ?? ""); ?>!</p>
 
         <?php if ($melding !== ""): ?>
             <p class="gelukt"><?php echo htmlspecialchars($melding); ?></p>
@@ -79,19 +46,7 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
 
         <?php if (count($reparaties) > 0): ?>
             <?php foreach ($reparaties as $reparatie): ?>
-                <?php
-                $status = $reparatie["status"];
-
-                if ($status === "In Werkplaats") {
-                    $status_klasse = "status-werkplaats";
-                } elseif ($status === "Onderweg") {
-                    $status_klasse = "status-onderweg";
-                } elseif ($status === "Gerepareerd") {
-                    $status_klasse = "status-gerepareerd";
-                } else {
-                    $status_klasse = "status-onbekend";
-                }
-                ?>
+                <?php $status_klasse = haalStatusKlasse($reparatie["status"] ?? ""); ?>
                 <div class="reparatie">
                     <h2><?php echo htmlspecialchars($reparatie["adres"]); ?></h2>
                     <p>
@@ -109,7 +64,7 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
                     <p>
                         <strong>Status:</strong>
                         <span class="status-badge <?php echo $status_klasse; ?>">
-                            <?php echo htmlspecialchars($status); ?>
+                            <?php echo htmlspecialchars($reparatie["status"]); ?>
                         </span>
                     </p>
                     <p>

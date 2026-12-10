@@ -1,56 +1,20 @@
 <?php
+
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require_once __DIR__ . '/../functies/functies-algemeen.php';
+require_once __DIR__ . '/../functies/functies-nieuwe-reparatie.php';
 
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
-
-if ($_SESSION["rol"] !== "coordinator") {
-    header("Location: index.php");
-    exit;
-}
+vereisIngelogdeRol("coordinator");
 
 $fout = "";
 $melding = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    $adres = trim($_POST["adres"] ?? "");
-    $wijk = trim($_POST["wijk"] ?? "");
-    $beschrijving = trim($_POST["beschrijving_reparatie"] ?? "");
-    $bewoner_notities = trim($_POST["bewoner_notities"] ?? "");
-    $reparatie_datum = trim($_POST["reparatie_datum"] ?? "");
-
-    if (
-        $adres === "" ||
-        $wijk === "" ||
-        $beschrijving === "" ||
-        $reparatie_datum === ""
-    ) {
-        $fout = "Vul alle verplichte velden in.";
-    } else {
-
-        $sql = "INSERT INTO reparaties
-                (adres, wijk, beschrijving_reparatie, bewoner_notities,
-                 status, monteur_id, reparatie_datum)
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
-
-        $statement = $pdo->prepare($sql);
-        $statement->execute([
-            $adres,
-            $wijk,
-            $beschrijving,
-            $bewoner_notities,
-            "In Werkplaats",
-            null,
-            $reparatie_datum
-        ]);
-
-        $melding = "De nieuwe reparatiemelding is opgeslagen.";
-    }
+    $resultaat = verwerkNieuweReparatie($pdo, $_POST);
+    $fout = $resultaat["fout"];
+    $melding = $resultaat["melding"];
 }
 ?>
 <!DOCTYPE html>

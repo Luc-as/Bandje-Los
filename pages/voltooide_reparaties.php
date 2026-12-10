@@ -1,29 +1,19 @@
 <?php
+
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
-require __DIR__ . '/navbar.php';
+require_once __DIR__ . '/../functies/functies-algemeen.php';
+require_once __DIR__ . '/../functies/functies-reparaties-gedeeld.php';
+require_once __DIR__ . '/../functies/functies-monteur.php';
+require_once __DIR__ . '/../functies/functies-voltooide-reparaties.php';
 
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
+vereisIngelogdeGebruiker();
 
-$monteur_id = $_SESSION["user_id"];
-
-$sql = "SELECT *
-        FROM reparaties
-        WHERE monteur_id = ?
-        AND status = ?
-        ORDER BY reparatie_datum DESC";
-
-$statement = $pdo->prepare($sql);
-$statement->execute([
-    $monteur_id,
-    "Gerepareerd"
-]);
-
-$reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
+$monteur_id = (int) $_SESSION["user_id"];
+$paginaData = laadVoltooideReparatiesData($pdo, $monteur_id);
+$reparaties = $paginaData["reparaties"];
+$fout = $paginaData["fout"];
 ?>
 
 <!DOCTYPE html>
@@ -35,8 +25,13 @@ $reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="../style/styles.css">
 </head>
 <body>
+    <?php require __DIR__ . '/navbar.php'; ?>
+
     <main class="monteur-dashboard">
         <h1>Voltooide reparaties</h1>
+        <?php if ($fout !== ""): ?>
+            <p class="fout"><?php echo htmlspecialchars($fout); ?></p>
+        <?php endif; ?>
         <?php if (count($reparaties) > 0): ?>
             <?php foreach ($reparaties as $reparatie): ?>
                 <div class="reparatie">

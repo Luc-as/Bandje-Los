@@ -1,77 +1,19 @@
 <?php
+
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require_once __DIR__ . '/../functies/functies-algemeen.php';
+require_once __DIR__ . '/../functies/functies-reparaties-gedeeld.php';
+require_once __DIR__ . '/../functies/functies-monteur-toewijzen.php';
 
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
+vereisIngelogdeRol("coordinator");
 
-if ($_SESSION["rol"] !== "coordinator") {
-    header("Location: index.php");
-    exit;
-}
-
-$fout = "";
-$melding = "";
-
-$sql = "SELECT id, naam
-        FROM gebruikers
-        WHERE role = ?";
-
-$statement = $pdo->prepare($sql);
-$statement->execute(["monteur"]);
-$monteurs = $statement->fetchAll(PDO::FETCH_ASSOC);
-
-// Verwerk het toewijzen van een monteur
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $reparatie_id = $_POST["reparatie_id"] ?? "";
-    $monteur_id = $_POST["monteur_id"] ?? "";
-
-    if (
-        filter_var($reparatie_id, FILTER_VALIDATE_INT) === false ||
-        filter_var($monteur_id, FILTER_VALIDATE_INT) === false
-    ) {
-        $fout = "Selecteer een geldige reparatie en monteur.";
-    } else {
-        $sql = "SELECT id
-                FROM gebruikers
-                WHERE id = ? AND role = ?";
-
-        $statement = $pdo->prepare($sql);
-        $statement->execute([$monteur_id, "monteur"]);
-        $monteur_bestaat = $statement->fetch(PDO::FETCH_ASSOC);
-
-        $sql = "SELECT id
-                FROM reparaties
-                WHERE id = ?";
-
-        $statement = $pdo->prepare($sql);
-        $statement->execute([$reparatie_id]);
-        $reparatie_bestaat = $statement->fetch(PDO::FETCH_ASSOC);
-
-        if (!$monteur_bestaat || !$reparatie_bestaat) {
-            $fout = "De gekozen reparatie of monteur bestaat niet.";
-        } else {
-            $sql = "UPDATE reparaties
-                    SET monteur_id = ?
-                    WHERE id = ?";
-
-            $statement = $pdo->prepare($sql);
-            $statement->execute([$monteur_id, $reparatie_id]);
-
-            $melding = "De monteur is toegewezen aan de reparatie.";
-        }
-    }
-}
-
-$sql = "SELECT id, adres, wijk, status
-        FROM reparaties
-        ORDER BY reparatie_datum DESC";
-
-$statement = $pdo->query($sql);
-$reparaties = $statement->fetchAll(PDO::FETCH_ASSOC);
+$paginaData = laadToewijzingPaginaData($pdo, $_POST, $_SERVER["REQUEST_METHOD"] ?? "GET");
+$fout = $paginaData["fout"];
+$melding = $paginaData["melding"];
+$monteurs = $paginaData["monteurs"];
+$reparaties = $paginaData["reparaties"];
 ?>
 <!DOCTYPE html>
 <html lang="nl">

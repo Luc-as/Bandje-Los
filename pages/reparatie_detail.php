@@ -1,76 +1,21 @@
 <?php
+
 session_start();
 
 require_once __DIR__ . '/../database/db.php';
+require_once __DIR__ . '/../functies/functies-algemeen.php';
+require_once __DIR__ . '/../functies/functies-reparaties-gedeeld.php';
+require_once __DIR__ . '/../functies/functies-reparatie-detail.php';
 
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
+$rol = vereisDetailToegang($_SESSION);
+$gebruiker_id = (int) $_SESSION["user_id"];
 
-$rol = $_SESSION["rol"] ?? "";
-
-if ($rol !== "coordinator" && $rol !== "monteur") {
-    header("Location: index.php");
-    exit;
-}
-
-$gebruiker_id = $_SESSION["user_id"];
-$reparatie_id = $_GET["id"] ?? "";
-$fout = "";
-$reparatie = null;
-
-if (filter_var($reparatie_id, FILTER_VALIDATE_INT) === false) {
-    $fout = "Ongeldige reparatie.";
-} else {
-    if ($rol === "coordinator") {
-        // Coördinator mag elke reparatie zien
-        $sql = "SELECT reparaties.*, gebruikers.naam AS monteur_naam
-                FROM reparaties
-                LEFT JOIN gebruikers
-                    ON reparaties.monteur_id = gebruikers.id
-                WHERE reparaties.id = ?";
-        $parameters = [$reparatie_id];
-    } else {
-        // Monteur mag alleen zijn eigen reparaties zien
-        $sql = "SELECT reparaties.*, gebruikers.naam AS monteur_naam
-                FROM reparaties
-                LEFT JOIN gebruikers
-                    ON reparaties.monteur_id = gebruikers.id
-                WHERE reparaties.id = ? AND reparaties.monteur_id = ?";
-        $parameters = [$reparatie_id, $gebruiker_id];
-    }
-
-    $statement = $pdo->prepare($sql);
-    $statement->execute($parameters);
-    $reparatie = $statement->fetch(PDO::FETCH_ASSOC);
-
-    if (!$reparatie) {
-        $fout = "Reparatie niet gevonden of geen toegang.";
-    }
-}
-
-// Terugknop afhankelijk van de rol
-if ($rol === "coordinator") {
-    $terug_link = "coordinator.php";
-    $terug_tekst = "Terug naar dashboard";
-} else {
-    $terug_link = "monteur.php";
-    $terug_tekst = "Terug naar mijn reparaties";
-}
-
-// Statusklasse voor de badge
-$status_klasse = "status-onbekend";
-
-if ($reparatie) {
-    if ($reparatie["status"] === "In Werkplaats") {
-        $status_klasse = "status-werkplaats";
-    } elseif ($reparatie["status"] === "Onderweg") {
-        $status_klasse = "status-onderweg";
-    } elseif ($reparatie["status"] === "Gerepareerd") {
-        $status_klasse = "status-gerepareerd";
-    }
-}
+$detailData = laadReparatieDetailData($pdo, $_GET, $rol, $gebruiker_id);
+$fout = $detailData["fout"];
+$reparatie = $detailData["reparatie"];
+$status_klasse = $detailData["status_klasse"];
+$terug_link = $detailData["terug_link"];
+$terug_tekst = $detailData["terug_tekst"];
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -89,8 +34,8 @@ if ($reparatie) {
         <?php if ($fout !== ""): ?>
             <p class="fout"><?php echo htmlspecialchars($fout); ?></p>
             <p>
-                <a href="<?php echo $terug_link; ?>" class="knop-link">
-                    <?php echo $terug_tekst; ?>
+                <a href="<?php echo htmlspecialchars($terug_link); ?>" class="knop-link">
+                    <?php echo htmlspecialchars($terug_tekst); ?>
                 </a>
             </p>
         <?php else: ?>
@@ -118,7 +63,7 @@ if ($reparatie) {
                 </p>
                 <p>
                     <strong>Status:</strong>
-                    <span class="status-badge <?php echo $status_klasse; ?>">
+                    <span class="status-badge <?php echo htmlspecialchars($status_klasse); ?>">
                         <?php echo htmlspecialchars($reparatie["status"]); ?>
                     </span>
                 </p>
@@ -126,8 +71,8 @@ if ($reparatie) {
                     <strong>Datum:</strong>
                     <?php echo htmlspecialchars($reparatie["reparatie_datum"]); ?>
                 </p>
-                <a href="<?php echo $terug_link; ?>" class="knop-link">
-                    <?php echo $terug_tekst; ?>
+                <a href="<?php echo htmlspecialchars($terug_link); ?>" class="knop-link">
+                    <?php echo htmlspecialchars($terug_tekst); ?>
                 </a>
             </div>
         <?php endif; ?>
