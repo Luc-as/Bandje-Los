@@ -18,7 +18,6 @@ if ($rol === "monteur") {
     exit;
 }
 
-// Onbekende rol: uitloggen om te voorkomen dat je blijft hangen
 session_destroy();
 header("Location: login.php");
 exit;

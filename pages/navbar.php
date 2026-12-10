@@ -6,6 +6,7 @@
             <a href="coordinator.php">Dashboard</a>
             <a href="nieuwe_reparatie.php">Nieuwe reparatie</a>
             <a href="monteur_toewijzen.php">Monteur toewijzen</a>
+            <a href="coordinator-registreren.php">Coordinator registreren</a>
         <?php elseif ($_SESSION["rol"] === "monteur"): ?>
             <a href="monteur.php">Mijn reparaties</a>
             <a href="voltooide_reparaties.php">Voltooide reparaties</a>
